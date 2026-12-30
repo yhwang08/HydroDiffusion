@@ -1,5 +1,5 @@
 # papercode/datasets.py
-from pathlib import PosixPath
+from pathlib import Path, PosixPath
 from typing import List, Tuple
 import h5py
 import numpy as np
@@ -21,7 +21,7 @@ from .datautils import (
     load_scalar
 )
 
-SCALAR = load_scalar("/home/yihan/diffusion_ssm/global_scalar.json")
+SCALAR = load_scalar(Path(__file__).resolve().parent.parent / "global_scalar.json")
 
 class CamelsTXT(Dataset):
     """PyTorch dataset for raw CAMELS text files with forcing data normalization."""
@@ -135,7 +135,7 @@ class CamelsTXT(Dataset):
                 x = np.delete(x, nan_rows, axis=0)
                 y = np.delete(y, nan_rows, axis=0)
             self.q_std = np.std(y)
-            #y = normalize_multi_features(y, 'output', SCALAR) # todo, normalize streamflow!
+            y = normalize_multi_features(y, 'output', SCALAR)  # training targets are z-scored; test targets stay in mm/day
         # 9) To tensors
         return (
             torch.from_numpy(x.astype(np.float32)),

@@ -8,11 +8,11 @@
 '''
    python -m papercode.zeroshot_test_lstm \
      --gpu 5 \
-     --model_ckpt /data/home/yihan/diffusion_ssm/runs/run_2207_1832_seed3407/best_model.pt \
-     --gefs_dir /data/rdl/yihan/GEFS_forecasts \
-     --camels_root /data/rdl/yihan/data/basin_dataset_public_v1p2 \
-     --attr_db /data/home/yihan/diffusion_ssm/runs/shared_h5_new/attributes.db \
-     --scalar /home/yihan/diffusion_ssm/global_scalar.json \
+     --model_ckpt runs/<run_dir>/best_model.pt \
+     --gefs_dir data/GEFS_forecasts \
+     --camels_root data/basin_dataset_public_v1p2 \
+     --attr_db runs/shared_h5_new/attributes.db \
+     --scalar global_scalar.json \
      --forcing daymet \
      --lookback 365 --horizon 8 \
      --num_samples 50 --ddim_steps 10 --eta 0.0 \
@@ -95,15 +95,15 @@ def build_argparser():
     # paths
     p.add_argument("--model_ckpt",   type=str, required=True)
     p.add_argument("--camels_root",  type=str,
-                   default="/data/rdl/yihan/data/basin_dataset_public_v1p2")
+                   default=str(ROOT / "data/basin_dataset_public_v1p2"))
     p.add_argument("--attr_db",      type=str,
-                   default="/data/home/yihan/diffusion_ssm/runs/shared_h5_new/attributes.db")
-    p.add_argument("--gefs_dir",     type=str, default="/data/rdl/yihan/GEFS_forecasts")
+                   default=str(ROOT / "runs/shared_h5_new/attributes.db"))
+    p.add_argument("--gefs_dir",     type=str, default=str(ROOT / "data/GEFS_forecasts"))
     p.add_argument("--use_ema", action="store_true", default=False,
                    help="sample with the EMA weights stored in the checkpoint, as evaluate_generic.py does")
     p.add_argument("--scalar",       type=str,
-                   default="/home/yihan/diffusion_ssm/global_scalar.json")
-    p.add_argument("--out_dir",      type=str, default="/data/home/yihan/diffusion_ssm/zeroshot_outputs")
+                   default=str(ROOT / "global_scalar.json"))
+    p.add_argument("--out_dir",      type=str, default=str(ROOT / "zeroshot_outputs"))
 
     # logging & run control
     p.add_argument("--gpu",          type=str, default=_EARLY.gpu)
@@ -347,13 +347,6 @@ def build_batched_inputs_for_basin(
             []
         )
 
-    def _day0_daymet_row(D_date: pd.Timestamp) -> np.ndarray:
-        row = df15.loc[D_date, TRI_COLUMNS]
-        if isinstance(row, pd.DataFrame):
-            row = row.iloc[0]
-        dm_vals = row[['prcp_daymet','srad_daymet','tmax_daymet','tmin_daymet','vp_daymet']].to_numpy(dtype=np.float32)
-        return dm_vals
-
     all_fut: List[np.ndarray] = []
     for t0 in valid_inits:
         g = grp.get_group(t0).sort_values('lead')
@@ -373,22 +366,9 @@ def build_batched_inputs_for_basin(
         else:
             fut_gefs_norm = _normalize_5_gefs(Xg5, GEFS_SCALAR).astype(np.float32)  # (7,5)
 
-        D = pd.Timestamp(t0.date())
-        dm5 = _day0_daymet_row(D)  # (5,)
-        if forcing_source == 'all':
-            day0 = np.zeros((1, 15), dtype=np.float32)
-            names = ['prcp','srad','tmax','tmin','vp']
-            bases = [0, 3, 6, 9, 12]
-            for i, b in enumerate(bases):
-                mu  = float(GEFS_SCALAR[f"{names[i]}_mean"])
-                sd  = float(max(GEFS_SCALAR[f"{names[i]}_std"], 1e-6))
-                day0[:, b+0] = (dm5[i] - mu) / sd
-                day0[:, b+1] = 0.0
-                day0[:, b+2] = 0.0
-            fut8 = np.concatenate([day0, fut_gefs_norm], axis=0)  # (8,15)
-        else:
-            day0 = _normalize_5_gefs(dm5[None, :], GEFS_SCALAR)   # (1,5)
-            fut8 = np.concatenate([day0, fut_gefs_norm], axis=0)  # (8,5)
+        # day 0 is filled in below from the normalised past window
+        day0 = np.zeros((1, fut_gefs_norm.shape[1]), dtype=np.float32)
+        fut8 = np.concatenate([day0, fut_gefs_norm], axis=0)  # (8,Din)
 
         all_fut.append(fut8.astype(np.float32))
 
@@ -414,6 +394,9 @@ def build_batched_inputs_for_basin(
         if pick is not None:
             Xpast_n = Xpast_n[:, pick].astype(np.float32)
         xp[i] = Xpast_n
+
+    # day 0 = observed forcing of the init day, normalised as in training (last day of the past window)
+    future_batch[:, 0, :] = xp[:, -1, :]
 
     good = ~np.isnan(xp).any(axis=(1, 2))
     x_past_batch = xp[good].astype(np.float32)

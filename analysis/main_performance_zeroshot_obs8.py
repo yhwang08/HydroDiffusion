@@ -1,9 +1,9 @@
 # main_performance_zeroshot_obs8.py
 
 '''
-python /data/home/yihan/diffusion_ssm/analysis/main_performance_zeroshot_obs8.py \
-  --per_basin_dir /data/home/yihan/diffusion_ssm/zeroshot_outputs/per_basin_csv_lstm \
-  --out_dir /data/home/yihan/diffusion_ssm/analysis/analysis/stats_gefs_lstm_all \
+python analysis/main_performance_zeroshot_obs8.py \
+  --per_basin_dir zeroshot_outputs/per_basin_csv_lstm \
+  --out_dir analysis/analysis/stats_gefs_lstm_all \
   --min_lead 0 \
   --max_lead 7
 '''

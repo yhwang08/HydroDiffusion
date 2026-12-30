@@ -4,7 +4,7 @@
 
 '''
 python -m papercode.zeroshot_test \
-  --model_ckpt /data/home/yihan/diffusion_ssm/runs/run_2204_0533_seed3407/model_epoch60.pt \
+  --model_ckpt runs/<run_dir>/model_epoch60.pt \
   --ddpm_train_steps 1000 \
   --ddim_steps 10 \
   --note gefs_zst_ddpmtrain_ddim10
@@ -88,16 +88,16 @@ def build_argparser():
     # paths (defaults provided)
     p.add_argument("--model_ckpt",   type=str, required=True)
     p.add_argument("--camels_root",  type=str,
-                   default="/data/rdl/yihan/data/basin_dataset_public_v1p2")
+                   default=str(ROOT / "data/basin_dataset_public_v1p2"))
     p.add_argument("--attr_db",      type=str,
-                   default="/data/home/yihan/diffusion_ssm/runs/shared_h5_new/attributes.db")
+                   default=str(ROOT / "runs/shared_h5_new/attributes.db"))
     p.add_argument("--gefs_dir",     type=str,
-                   default="/data/rdl/yihan/GEFS_forecasts")
+                   default=str(ROOT / "data/GEFS_forecasts"))
     p.add_argument("--use_ema", action="store_true", default=False,
                    help="sample with the EMA weights stored in the checkpoint, as evaluate_generic.py does")
     p.add_argument("--scalar",       type=str,
-                   default="/home/yihan/diffusion_ssm/global_scalar.json")
-    p.add_argument("--out_dir",      type=str, default="/data/home/yihan/diffusion_ssm/zeroshot_outputs")
+                   default=str(ROOT / "global_scalar.json"))
+    p.add_argument("--out_dir",      type=str, default=str(ROOT / "zeroshot_outputs"))
 
     # logging & run control
     p.add_argument("--gpu",          type=str, default=_EARLY.gpu)

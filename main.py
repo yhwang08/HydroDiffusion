@@ -24,6 +24,8 @@ mp.set_sharing_strategy('file_descriptor')
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
+REPO_ROOT = Path(__file__).resolve().parent
+
 # Set default hyperparameters
 GLOBAL_SETTINGS = {
     'batch_size': 256,
@@ -63,7 +65,7 @@ def get_args() -> Dict:
     """Parse CLI arguments into a configuration dictionary."""
     parser = argparse.ArgumentParser()
     parser.add_argument('mode', choices=["train", "evaluate"])
-    parser.add_argument('--camels_root', type=str, default='/data/rdl/yihan/data/basin_dataset_public_v1p2/')
+    parser.add_argument('--camels_root', type=str, default=str(REPO_ROOT / 'data/basin_dataset_public_v1p2'))
     parser.add_argument('--seed', type=int, default=3407)
     parser.add_argument('--run_dir', type=str)
     parser.add_argument('--gpu', type=int, default=-1)
@@ -81,7 +83,7 @@ def get_args() -> Dict:
     parser.add_argument('--eval_dataset', type=str, choices=['val','test'], default='val', help="Which split to score (only for mode=evaluate)")
     parser.add_argument('--epoch_num', type=int, default=60, help="Epoch number for evaluation")
     
-    parser.add_argument('--h5_dir', type=str, default= '/home/yihan/diffusion_ssm/runs/shared_h5_new/',
+    parser.add_argument('--h5_dir', type=str, default=str(REPO_ROOT / 'runs/shared_h5_new'),
     help="If set, skip create_h5_files and read HDF5s from this folder")
     
     parser.add_argument('--forcing_source', type=str, default="daymet")

@@ -48,7 +48,7 @@ from papercode.runtime_profiler import RuntimeProfiler
 
 
 # --------------------------------------------------------------------
-SCALAR = load_scalar("/home/yihan/diffusion_ssm/global_scalar.json")
+SCALAR = load_scalar(Path(__file__).resolve().parent.parent / "global_scalar.json")
 PER_BASIN_NORM = False
 
 # --------------------------------------------------------------------
@@ -162,7 +162,8 @@ def evaluate(cfg: dict):
     cache = run_dir / "predictions_checkpoint.npz"
 
     # --- data paths ---
-    if cfg.get("h5_dir"):
+    # use the shared HDF5 folder if it exists, otherwise the files generated in the run directory
+    if cfg.get("h5_dir") and (Path(cfg["h5_dir"]) / "data/test/test_data.h5").exists():
         base     = Path(cfg["h5_dir"]) / "data"
         train_h5 = base / "train/train_data.h5"
         test_h5  = base / "test/test_data.h5"
@@ -665,7 +666,7 @@ def evaluate(cfg: dict):
         runtime_df["percent_total"] = 100.0 * runtime_df["seconds"] / total_by_model
 
         runtime_csv = Path(profile_csv_name) if Path(profile_csv_name).is_absolute() \
-              else Path("/data/home/yihan/diffusion_ssm/runtime_profile_csv_ddpmtrain_1000") / profile_csv_name
+              else run_dir / profile_csv_name
         runtime_df.to_csv(runtime_csv, index=False)
         print(f"[INFO] Saved runtime profile to {runtime_csv}")
 

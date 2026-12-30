@@ -152,10 +152,9 @@ def get_basin_list(camels_root: Path = None) -> List[str]:
     List
         List containing the 8-digit basin code of all basins
     """
-    if camels_root:
-        basin_file = camels_root.parent / "basin_list.txt"
-    else:
-        basin_file = Path(__file__).absolute().parent.parent / "data/basin_list.txt"
+    basin_file = Path(__file__).absolute().parent.parent / "data/basin_list.txt"
+    if camels_root and (Path(camels_root).parent / "basin_list.txt").exists():
+        basin_file = Path(camels_root).parent / "basin_list.txt"
     with basin_file.open('r') as fp:
         basins = fp.readlines()
     basins = [basin.strip() for basin in basins]

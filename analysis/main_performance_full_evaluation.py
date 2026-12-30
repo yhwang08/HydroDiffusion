@@ -10,10 +10,10 @@ from performance_functions import (
 )
 
 '''
-python main_performance_full_evaluation.py diffusionlstm_ddim10_rerun /data/home/yihan/diffusion_ssm/runs/run_2207_1832_seed3407/ensembles_epochbest_ddim10.npz
-python main_performance_full_evaluation.py hydrodiffusion_ddimpmtrain_ddim10 /data/rdl/yihan/diffusion_ssm/runs/run_2204_0533_seed3407/ensembles_epoch60_ddim10.npz
-python main_performance_full_evaluation.py hydrodiffusion_ddpmtrain1000_optim_fixed /data/rdl/yihan/diffusion_ssm/runs/run_1605_0026_seed34/ensembles_epoch60_ddim10_optim_fixed.npz
-python main_performance_full_evaluation.py decoder_only_lstm_fast /data/home/yihan/diffusion_ssm/runs/run_1509_0214_seed3407/ensembles_epochbest_ddim10.npz
+python main_performance_full_evaluation.py diffusionlstm_ddim10_rerun runs/run_2207_1832_seed3407/ensembles_epochbest_ddim10.npz
+python main_performance_full_evaluation.py hydrodiffusion_ddimpmtrain_ddim10 runs/run_2204_0533_seed3407/ensembles_epoch60_ddim10.npz
+python main_performance_full_evaluation.py hydrodiffusion_ddpmtrain1000_optim_fixed runs/run_1605_0026_seed34/ensembles_epoch60_ddim10_optim_fixed.npz
+python main_performance_full_evaluation.py decoder_only_lstm_fast runs/run_1509_0214_seed3407/ensembles_epochbest_ddim10.npz
 '''
 
 # ============================================================
@@ -82,8 +82,8 @@ def event_reliability(p, y, bins=np.linspace(0,1,11)):
 def main():
     if len(sys.argv) < 3:
         print("Usage: python main_performance_full_evaluation.py <experiment_name> <npz_path>")
-        # A det example: python main_performance_full_evaluation.py seq2seq_ssm /home/yihan/diffusion_ssm/runs/run_2910_1858_seed3407/deterministic_epoch49.npz
-        # HydroDiffusion: python main_performance_full_evaluation.py hydrodiffusion_ddim3 /home/yihan/diffusion_ssm/runs/run_2507_2120_seed3407/ensembles_epoch60_ddim3.npz
+        # A det example: python main_performance_full_evaluation.py seq2seq_ssm runs/run_2910_1858_seed3407/deterministic_epoch49.npz
+        # HydroDiffusion: python main_performance_full_evaluation.py hydrodiffusion_ddim3 runs/run_2507_2120_seed3407/ensembles_epoch60_ddim3.npz
 
         sys.exit(1)
 

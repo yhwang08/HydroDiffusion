@@ -8,8 +8,7 @@ from pathlib import Path
 # ------------------------------------------------------------------
 # 1)  collect only CSVs that contain “generic_diffusion” but *not* “flexschdlr”
 # ------------------------------------------------------------------
-stats_dir = "/home/yihan/diffusion_ssm/analysis/analysis/stats"
-stats_dir = "/home/yihan/diffusion_ssm/analysis/analysis/ensemble_stats"
+stats_dir = str(Path(__file__).resolve().parent / "ensemble_stats")
 
 # per batch versus per epoch scheduler
 # "generic_diffusion_ssm_flexscdlr_lr4e-4"

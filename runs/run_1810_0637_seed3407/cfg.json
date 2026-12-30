@@ -2,7 +2,7 @@
     "mode": "train",
     "camels_root": "/data/rdl/yihan/data/basin_dataset_public_v1p2",
     "seed": "3407",
-    "run_dir": "/data/home/yihan/diffusion_ssm/runs/run_1909_1017_seed3407",
+    "run_dir": "/data/home/yihan/diffusion_ssm/runs/run_1810_0637_seed3407",
     "gpu": "0",
     "cache_data": "True",
     "num_workers": "12",
@@ -17,7 +17,7 @@
     "split_file": "None",
     "eval_dataset": "val",
     "epoch_num": "60",
-    "h5_dir": "/data/rdl/yihan/diffusion_ssm/runs/shared_h5_fixed_v3/",
+    "h5_dir": "/data/rdl/yihan/diffusion_ssm/runs/shared_h5_new/",
     "forcing_source": "daymet",
     "num_samples": "50",
     "train_mode": "ddim",
@@ -39,6 +39,8 @@
     "epochs": "60",
     "warmup": "1",
     "batch_size": "256",
+    "eval_ckpt": "None",
+    "eval_batch_size": "None",
     "n_layers": "6",
     "d_model": "256",
     "ssm_dropout": "0.2",
@@ -71,7 +73,7 @@
     "val_end": "1995-09-30 00:00:00",
     "test_start": "1995-10-01 00:00:00",
     "test_end": "2005-09-30 00:00:00",
-    "train_dir": "/data/home/yihan/diffusion_ssm/runs/run_1909_1017_seed3407/data/train",
-    "val_dir": "/data/home/yihan/diffusion_ssm/runs/run_1909_1017_seed3407/data/val",
-    "test_dir": "/data/home/yihan/diffusion_ssm/runs/run_1909_1017_seed3407/data/test"
+    "train_dir": "/data/home/yihan/diffusion_ssm/runs/run_1810_0637_seed3407/data/train",
+    "val_dir": "/data/home/yihan/diffusion_ssm/runs/run_1810_0637_seed3407/data/val",
+    "test_dir": "/data/home/yihan/diffusion_ssm/runs/run_1810_0637_seed3407/data/test"
 }

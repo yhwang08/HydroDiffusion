@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from itertools import cycle
 
 # ------------------------------------------------------------------ #
-LOG_DIR  = "/home/yihan/diffusion_ssm/logs/"
+LOG_DIR  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
 PATTERN  = "global_diffusion_*.out"
 PREFIX   = "global_diffusion_"  # strip from legend labels
 # ------------------------------------------------------------------ #
