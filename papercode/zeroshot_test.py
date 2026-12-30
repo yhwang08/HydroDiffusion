@@ -50,7 +50,7 @@ import sqlite3
 import torch
 
 from papercode.datautils import (
-    load_forcing_multi, load_scalar, normalize_multi_features, load_discharge
+    load_forcing_multi, load_scalar, normalize_multi_features, load_discharge, load_static_attributes
 )
 from papercode.utils import get_basin_list
 
@@ -93,6 +93,8 @@ def build_argparser():
                    default="/data/home/yihan/diffusion_ssm/runs/shared_h5_new/attributes.db")
     p.add_argument("--gefs_dir",     type=str,
                    default="/data/rdl/yihan/GEFS_forecasts")
+    p.add_argument("--use_ema", action="store_true", default=False,
+                   help="sample with the EMA weights stored in the checkpoint, as evaluate_generic.py does")
     p.add_argument("--scalar",       type=str,
                    default="/home/yihan/diffusion_ssm/global_scalar.json")
     p.add_argument("--out_dir",      type=str, default="/data/home/yihan/diffusion_ssm/zeroshot_outputs")
@@ -227,22 +229,9 @@ def _denorm_q(y_norm: np.ndarray, scalar: Dict) -> np.ndarray:
     return (y_norm.astype(np.float32) * sd + mu).astype(np.float32)
 
 def _load_static_27(db_path: Path, basin: str) -> np.ndarray:
-    conn = sqlite3.connect(str(db_path))
-    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table';")]
-    if not tables:
-        conn.close()
-        raise RuntimeError(f"No tables in {db_path}")
-    tbl = tables[0]
-    df = pd.read_sql(f"SELECT * FROM {tbl}", conn)
-    conn.close()
-    id_col = 'gauge_id' if 'gauge_id' in df.columns else df.columns[0]
-    df.set_index(id_col, inplace=True)
-    numeric = df.select_dtypes(include=[np.number]).fillna(0.0)
-    mu = numeric.mean(); sd = numeric.std().replace(0.0, 1.0)
-    z = (numeric - mu) / sd
-    if basin not in z.index:
-        raise KeyError(f"Basin {basin} not in {db_path}")
-    return z.loc[basin].iloc[:27].values.astype(np.float32)  # (27,)
+    """The 27 static attributes of one basin, z-scored over the 531 training basins (as in training)."""
+    z = load_static_attributes(db_path, [basin], norm_basins=NORM_BASINS)
+    return z.loc[basin].values.astype(np.float32)  # (27,)
 
 def _filter_inits_by_date(df: pd.DataFrame, start: Optional[str], end: Optional[str]) -> pd.DataFrame:
     if start is not None:
@@ -678,6 +667,12 @@ per_basin_dir = out_root / "per_basin_csv_ddim10_optim_hybrid"; per_basin_dir.mk
 model = build_model(CFG)
 state = torch.load(args.model_ckpt, map_location=device)
 model.load_state_dict(state.get("model", state))
+if args.use_ema:
+    from torch_ema import ExponentialMovingAverage
+    _ema = ExponentialMovingAverage(model.parameters(), decay=0.999)
+    _ema.load_state_dict(state["ema"])
+    _ema.copy_to(model.parameters())
+    logging.info("Using EMA weights from the checkpoint.")
 model.eval()
 logging.info("Model loaded & set to eval().")
 
@@ -691,6 +686,8 @@ logging.info(f"Basins to process: {len(basins)}")
 
 # global training scalar
 GSCALAR = load_scalar(args.scalar)
+# basins used to z-score the static attributes (the 531 training basins)
+NORM_BASINS = get_basin_list(Path(args.camels_root))
 # Build/load GEFS normalization stats once
 GEFS_SCALAR = compute_or_load_gefs_scalar(
     gefs_dir = Path(args.gefs_dir),
