@@ -32,7 +32,6 @@ GLOBAL_SETTINGS = {
     'clip_norm': True,
     'clip_value': 1,
     'dropout': 0.5,
-    'epochs': 60,
     'hidden_size': 256,
     'lstm_nlayers': 1, 
     'unet_nfeat': 64, 
@@ -81,7 +80,7 @@ def get_args() -> Dict:
     parser.add_argument('--split', type=int, default=None)
     parser.add_argument('--split_file', type=str, default=None)
     parser.add_argument('--eval_dataset', type=str, choices=['val','test'], default='val', help="Which split to score (only for mode=evaluate)")
-    parser.add_argument('--epoch_num', type=int, default=60, help="Epoch number for evaluation")
+    parser.add_argument('--epoch_num', type=int, default=60, help="Which epoch's checkpoint to evaluate (LSTM models use best_model.pt)")
     
     parser.add_argument('--h5_dir', type=str, default=str(REPO_ROOT / 'runs/shared_h5_new'),
     help="If set, skip create_h5_files and read HDF5s from this folder")

@@ -81,6 +81,7 @@ for (( seed=firstseed; seed<firstseed+nseeds; seed++ )); do
       --concat_static="$concat_static" \
       --run_dir="$run_dir" \
       --epochs=60 \
+      --epoch_num=49 \
       --d_model=128 \
       --d_state=128 \
       --lr=4e-4 \

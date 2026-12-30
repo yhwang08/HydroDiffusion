@@ -158,7 +158,7 @@ def evaluate(cfg: dict):
     if "lstm" in cfg["model_name"].lower():
         model_pt = run_dir / "best_model.pt"
     else:
-        model_pt = run_dir / "model_epoch60.pt"
+        model_pt = run_dir / f"model_epoch{cfg.get('epoch_num', 60)}.pt"
     cache = run_dir / "predictions_checkpoint.npz"
 
     # --- data paths ---
@@ -683,7 +683,7 @@ def evaluate(cfg: dict):
         if "lstm" in cfg["model_name"].lower():
             npz_path = run_dir / f"ensembles_epochbest_ddim{cfg['ddim_steps']}.npz"
         else:
-            npz_path = run_dir / f"ensembles_epoch60_ddim{cfg['ddim_steps']}_optim_hybrid.npz" #todo
+            npz_path = run_dir / f"ensembles_epoch{cfg.get('epoch_num', 60)}_ddim{cfg['ddim_steps']}_optim_hybrid.npz"
 
         SAVE(
             npz_path,
@@ -697,7 +697,7 @@ def evaluate(cfg: dict):
         if "lstm" in cfg["model_name"].lower():
             npz_path = run_dir / "deterministic_epoch30.npz"
         else:
-            npz_path = run_dir / "deterministic_epoch49.npz"
+            npz_path = run_dir / f"deterministic_epoch{cfg.get('epoch_num', 60)}.npz"
 
         SAVE(
             npz_path,
