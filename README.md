@@ -4,7 +4,7 @@
 
 **HydroDiffusion** is a **score-based diffusion model** built upon a **State Space Model (SSM)** backbone ([S4D-FT](https://doi.org/10.1029/2025WR039888)) for **probabilistic streamflow forecasting**.  
 
-**Paper:** [Wang et al. (2026), *Water Resources Research*](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025WR043158)
+**[Paper](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025WR043158)**
 
 This repository contains:
 - Training and evaluation pipelines for HydroDiffusion and baseline models (DiffusionLSTM, LSTM, SSM).  
