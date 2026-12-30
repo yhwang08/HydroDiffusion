@@ -4,12 +4,14 @@
 
 **HydroDiffusion** is a **score-based diffusion model** built upon a **State Space Model (SSM)** backbone ([S4D-FT](https://doi.org/10.1029/2025WR039888)) for **probabilistic streamflow forecasting**.  
 
+**Paper:** [Wang et al. (2026), *Water Resources Research*](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025WR043158)
+
 This repository contains:
 - Training and evaluation pipelines for HydroDiffusion and baseline models (DiffusionLSTM, LSTM, SSM).  
 - Scripts for deterministic and probabilistic performance evaluation.  
-- The **HydroDiffusion checkpoint used in the paper**, provided for reproducibility in  
+- The **HydroDiffusion checkpoint**, provided in  
   ```
-  runs/run_1909_1017_seed3407/model_epoch60.pt
+  runs/run_1810_0637_seed3407/model_epoch60.pt
   ```
 ---
 
@@ -22,7 +24,7 @@ Each `.h5` file contains daily meteorological forcings (precipitation, temperatu
 
 🔗 [https://ral.ucar.edu/solutions/products/camels](https://ral.ucar.edu/solutions/products/camels)
 
-After extraction, specify the dataset root directory in main.py.
+After extraction, place it at `data/basin_dataset_public_v1p2/` (with the `camels_attributes_v2.0` folder inside), or change the default of `--camels_root` in `main.py`.
 
 ### (ii) HDF5 datasets generated from Daymet forcings
 
@@ -32,7 +34,7 @@ The generated files will be automatically stored under your current run director
 
 To avoid regenerating `.h5` files for every run, you can download the preprocessed Daymet dataset directly from Hugging Face:
 
-➡️ [Download `shared_h5_new` from Hugging Face](https://huggingface.co/yhwang08/HydroDiffusion/upload/main)
+➡️ [Download `shared_h5_new` from Hugging Face](https://huggingface.co/yhwang08/HydroDiffusion/tree/main)
 
 and place the folder inside your project directory as: 
 
@@ -106,7 +108,7 @@ Arguments are the same as for `train.sh`, with an additional optional argument `
 The `_fast` and `_hybrid` model variants share the same weights as their original counterparts and produce numerically equivalent outputs. They can be used directly with a checkpoint trained under the original model name:
 
 ```
-./test.sh decoder_only_ssm_hybrid static 0 runs/run_2507_2120_seed3407 myExperiment
+./test.sh decoder_only_ssm_hybrid static 0 runs/run_1810_0637_seed3407 myExperiment
 ./test.sh decoder_only_lstm_fast   static 0 runs/run_<MMDD>_<HHMM>_seed3407 myExperiment
 ./test.sh diffusion_lstm_fast      static 0 runs/run_<MMDD>_<HHMM>_seed3407 myExperiment
 ```
@@ -118,9 +120,9 @@ The file naming convention depends on the model type:
 
 | Model Type | Output File | Description |
 |-------------|--------------|--------------|
-| DiffusionLSTM<sub>EncDec</sub> (`diffusion_lstm`, `diffusion_lstm_fast`) | `ensembles_epochbest.npz` | Full ensemble forecasts `(N, S, H)` generated from the best-performing epoch. |
-| DiffusionLSTM<sub>Dec</sub> (`decoder_only_lstm`, `decoder_only_lstm_fast`) | `ensembles_epochbest.npz` | Full ensemble forecasts `(N, S, H)` generated from the best-performing epoch. |
-| HydroDiffusion (`decoder_only_ssm`, `decoder_only_ssm_hybrid`) | `ensembles_epoch60.npz` | Full ensemble forecasts `(N, S, H)` generated from epoch 60. |
+| DiffusionLSTM<sub>EncDec</sub> (`diffusion_lstm`, `diffusion_lstm_fast`) | `ensembles_epochbest_ddim10.npz` | Full ensemble forecasts `(N, S, H)` generated from the best-performing epoch. |
+| DiffusionLSTM<sub>Dec</sub> (`decoder_only_lstm`, `decoder_only_lstm_fast`) | `ensembles_epochbest_ddim10.npz` | Full ensemble forecasts `(N, S, H)` generated from the best-performing epoch. |
+| HydroDiffusion (`decoder_only_ssm`, `decoder_only_ssm_hybrid`) | `ensembles_epoch60_ddim10_optim_hybrid.npz` | Full ensemble forecasts `(N, S, H)` generated from epoch 60. |
 | LSTM deterministic models (`encdec_lstm`, `seq2seq_lstm`) | `deterministic_epoch30.npz` | Mean predictions `(N, H)` from epoch 30. |
 | SSM deterministic models (`seq2seq_ssm`, etc.) | `deterministic_epoch49.npz` | Mean predictions `(N, H)` from epoch 49. |
 
@@ -134,7 +136,7 @@ Each `.npz` file contains the following arrays:
 These files are saved automatically to the model's `run_dir`, for example:
 
 ```
-runs/run_2507_2120_seed3407/ensembles_epoch60.npz
+runs/run_1810_0637_seed3407/ensembles_epoch60_ddim10_optim_hybrid.npz
 ```
 
 **Notes**
@@ -160,7 +162,7 @@ python analysis/main_performance_full_evaluation.py <experiment_name> <npz_path>
 ### Example
 
 ```
-python analysis/main_performance_full_evaluation.py decoder_only_ssm runs/run_2507_2120_seed3407/ensembles_epoch60.npz
+python analysis/main_performance_full_evaluation.py decoder_only_ssm runs/run_1810_0637_seed3407/ensembles_epoch60_ddim10_optim_hybrid.npz
 ```
 
 ### Description
@@ -168,7 +170,7 @@ python analysis/main_performance_full_evaluation.py decoder_only_ssm runs/run_25
 This script performs **comprehensive deterministic and probabilistic evaluation** of model predictions saved as `.npz` files.
 
 - **Deterministic models**: Input `.npz` file (e.g., `deterministic_epoch30.npz`, `deterministic_epoch49.npz`)
-- **Probabilistic (ensemble) models**: Input `.npz` file (e.g., `ensembles_epochbest.npz`, `ensembles_epoch60.npz`)
+- **Probabilistic (ensemble) models**: Input `.npz` file (e.g., `ensembles_epochbest_ddim10.npz`, `ensembles_epoch60_ddim10_optim_hybrid.npz`)
 
 ### Outputs
 
@@ -199,10 +201,10 @@ Each CSV file summarizes per-basin results, and includes mean and median statist
 
 ## 5. HydroDiffusion Checkpoint
 
-The **HydroDiffusion** checkpoint used in the paper is included in this repository for reproducibility.
+The **HydroDiffusion** checkpoint is included in this repository.
 
 You can find it at:
 
 ```
-runs/run_2507_2120_seed3407/model_epoch60.pt
+runs/run_1810_0637_seed3407/model_epoch60.pt
 ```

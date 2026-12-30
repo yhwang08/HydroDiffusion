@@ -479,11 +479,10 @@ def train_epoch(cfg, model, optimizer, scheduler, loss_fn, loader, epoch, ema):
     for batch in pbar:
         # -------- flexible unpack ---------------------------------------
         if cfg['no_static']:
-            x, y, *rest = batch
+            x, y, _q_means, q_stds, *_ = batch
             static_attrs = None
         else:
-            x, static_attrs, y, *rest = batch
-        q_stds = rest[0] if (rest and torch.is_tensor(rest[0])) else None
+            x, static_attrs, y, _q_means, q_stds, *_ = batch
 
         # -------- move tensors to device --------------------------------
         to_dev = lambda t: t.to(cfg['DEVICE']) if torch.is_tensor(t) else t
@@ -584,11 +583,10 @@ def validate_epoch(cfg, model, loader, loss_fn, epoch, ema):
         for batch in pbar:
             # -------- flexible unpack ---------------------------------------
             if cfg['no_static']:
-                x, y, *rest = batch
+                x, y, _q_means, q_stds, *_ = batch
                 static_attrs = None
             else:
-                x, static_attrs, y, *rest = batch
-            q_stds = rest[0] if (rest and torch.is_tensor(rest[0])) else None
+                x, static_attrs, y, _q_means, q_stds, *_ = batch
     
             to_dev = lambda t: t.to(cfg['DEVICE']) if torch.is_tensor(t) else t
             x, y = map(to_dev, (x, y))
